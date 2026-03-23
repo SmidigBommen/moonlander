@@ -53,12 +53,21 @@ export class TitleScene extends Phaser.Scene {
             color: '#7c7c7c',
         }).setOrigin(0.5);
 
+        this.add.text(width / 2, height * 0.96, 'H = HIGH SCORES', {
+            fontFamily: 'monospace',
+            fontSize: '7px',
+            color: '#7c7c7c',
+        }).setOrigin(0.5);
+
         // Input
         this.input.keyboard.once('keydown-ENTER', () => {
             this.scene.start('Game');
         });
         this.input.keyboard.once('keydown-SPACE', () => {
             this.scene.start('Game');
+        });
+        this.input.keyboard.once('keydown-H', () => {
+            this.scene.start('Leaderboard', { returnTo: 'Title' });
         });
     }
 

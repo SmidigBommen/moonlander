@@ -6,6 +6,7 @@ import { TitleScene } from './scenes/TitleScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { HUDScene } from './scenes/HUDScene.js';
 import { GameOverScene } from './scenes/GameOverScene.js';
+import { LeaderboardScene } from './scenes/LeaderboardScene.js';
 
 const config = {
     type: Phaser.AUTO,
@@ -19,7 +20,7 @@ const config = {
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     backgroundColor: '#0a0a2a',
-    scene: [BootScene, PreloaderScene, TitleScene, GameScene, HUDScene, GameOverScene],
+    scene: [BootScene, PreloaderScene, TitleScene, GameScene, HUDScene, GameOverScene, LeaderboardScene],
 };
 
 export function StartGame() {

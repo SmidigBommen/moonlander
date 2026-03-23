@@ -30,20 +30,37 @@ export class GameOverScene extends Phaser.Scene {
             color: '#fcfc00',
         }).setOrigin(0.5);
 
+        // Secondary prompt for H key
+        this.secondaryText = this.add.text(width / 2, height * 0.94, '', {
+            fontFamily: 'monospace',
+            fontSize: '7px',
+            color: '#7c7c7c',
+        }).setOrigin(0.5);
+
         this.blinkTimer = 0;
         this.inputReady = false;
+
+        // Check high score on crash (end of run)
+        const totalScore = this.scoreManager.getTotal();
+        this.isNewHighScore = !this.result.success && this.game.leaderboard.isHighScore(totalScore);
 
         // Delay input to prevent accidental skip
         this.time.delayedCall(800, () => {
             this.inputReady = true;
+
             if (this.result.success) {
                 this.promptText.setText('PRESS ENTER FOR NEXT LEVEL');
+                this.secondaryText.setText('H = HIGH SCORES');
+            } else if (this.isNewHighScore) {
+                this.promptText.setText('NEW HIGH SCORE!  PRESS ENTER');
             } else {
                 this.promptText.setText('PRESS ENTER TO RETRY');
+                this.secondaryText.setText('H = HIGH SCORES');
             }
 
             this.input.keyboard.once('keydown-ENTER', () => this.proceed());
             this.input.keyboard.once('keydown-SPACE', () => this.proceed());
+            this.input.keyboard.once('keydown-H', () => this.showLeaderboard());
         });
     }
 
@@ -104,17 +121,32 @@ export class GameOverScene extends Phaser.Scene {
         }).setOrigin(0.5);
     }
 
+    showLeaderboard() {
+        if (!this.inputReady) return;
+        this.scene.start('Leaderboard', { returnTo: 'Title' });
+    }
+
     proceed() {
         if (!this.inputReady) return;
 
         if (this.result.success) {
+            // Next level
             this.levelManager.nextLevel();
             this.scene.start('Game', {
                 levelManager: this.levelManager,
                 scoreManager: this.scoreManager,
             });
+        } else if (this.isNewHighScore) {
+            // High score entry then back to title
+            const totalScore = this.scoreManager.getTotal();
+            this.scene.start('Leaderboard', {
+                enterMode: true,
+                score: totalScore,
+                level: this.result.level,
+                returnTo: 'Title',
+            });
         } else {
-            // Retry same level (reset score)
+            // Retry
             this.scoreManager.reset();
             this.levelManager.reset();
             this.scene.start('Game', {
